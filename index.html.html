@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; connect-src 'self' https://ijcffkxupdihrhoyylxw.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://cdn.jsdelivr.net/gh/python-visualization/ https://cdn.jsdelivr.net/npm/ https://cdn.tailwindcss.com https://code.jquery.com https://www.claudeusercontent.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://unpkg.com https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://cdn.jsdelivr.net/npm/ https://code.jquery.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; frame-src 'self' https:;">
+<title>تجارة | دفتر حسابات الحبوب والمحاصيل</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js" crossorigin></script>
+<style>
+  :root{
+    --bg:#FFFFFF; --bg-soft:#F2F8F3;
+    --green-900:#173A22; --green-800:#1E4D2B; --green-700:#256B3A; --green-600:#2F8B4A; --green-400:#5EAD73;
+    --green-200:#CBE7D1; --green-100:#E6F4E9;
+    --text:#1B2B20; --text-soft:#5B6F60; --line:rgba(23,58,34,0.14);
+    --owe-you:#256B3A; --you-owe:#A6392C;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:'Tajawal',sans-serif; background:var(--bg); color:var(--text); }
+  h1,h2,h3,h4{ font-family:'Cairo',sans-serif; color:var(--green-900); margin:0; }
+  .loading-screen{ display:flex; align-items:center; justify-content:center; height:100vh; color:var(--text-soft); }
+
+  .app-header{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 20px; border-bottom:1px solid var(--line); flex-wrap:wrap; background:var(--bg-soft); position:sticky; top:0; z-index:50; }
+  .brand{ display:flex; align-items:center; gap:10px; }
+  .brand-mark{ width:38px; height:38px; border-radius:10px; background:linear-gradient(160deg,var(--green-600),var(--green-900)); color:#fff; display:flex; align-items:center; justify-content:center; }
+  .brand-name{ font-family:'Cairo'; font-weight:900; font-size:19px; color:var(--green-900); }
+  .brand-sub{ font-size:11px; color:var(--text-soft); }
+
+  .save-warning{ background:#FBEAE7; color:var(--you-owe); text-align:center; padding:6px; font-size:13px; font-weight:700; }
+
+  .search-wrap{ position:relative; flex:1; min-width:220px; max-width:360px; }
+  .search-icon{ position:absolute; top:50%; right:12px; transform:translateY(-50%); color:var(--text-soft); }
+  .search-input{ width:100%; padding:9px 38px 9px 12px; border-radius:10px; border:1.5px solid var(--line); font-family:'Tajawal'; font-size:14px; background:#fff; }
+  .search-input:focus{ outline:none; border-color:var(--green-600); }
+  .search-results{ position:absolute; top:calc(100% + 6px); right:0; left:0; background:#fff; border:1px solid var(--line); border-radius:12px; box-shadow:0 10px 30px rgba(23,58,34,0.15); overflow:hidden; z-index:40; }
+  .search-result{ display:flex; align-items:center; justify-content:space-between; width:100%; padding:10px 14px; border:none; background:none; cursor:pointer; font-family:'Tajawal'; text-align:right; border-bottom:1px solid var(--line); }
+  .search-result:last-child{ border-bottom:none; }
+  .search-result:hover{ background:var(--green-100); }
+  .search-empty{ padding:14px; text-align:center; color:var(--text-soft); font-size:13px; }
+
+  .tab-bar{ display:flex; gap:6px; padding:10px 20px; overflow-x:auto; border-bottom:1px solid var(--line); }
+  .tab{ display:flex; align-items:center; gap:6px; padding:9px 16px; border-radius:10px; border:none; background:none; font-family:'Tajawal'; font-weight:700; font-size:14px; color:var(--text-soft); cursor:pointer; white-space:nowrap; }
+  .tab-active{ background:var(--green-700); color:#fff; }
+
+  .app-main{ max-width:900px; margin:0 auto; padding:22px 20px 80px; }
+
+  .stat-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:20px; }
+  .stat-card{ background:var(--bg-soft); border:1px solid var(--line); border-radius:14px; padding:16px; text-align:center; color:var(--green-800); }
+  .stat-num{ font-family:'Cairo'; font-weight:900; font-size:22px; margin-top:6px; }
+  .stat-label{ font-size:12px; color:var(--text-soft); margin-top:2px; }
+  .stat-owe-you{ color:var(--owe-you); }
+  .stat-you-owe{ color:var(--you-owe); }
+  @media (max-width:640px){ .stat-grid{ grid-template-columns:repeat(2,1fr); } }
+
+  .quick-actions{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:26px; }
+
+  .section-title{ margin:26px 0 12px; font-size:16px; }
+  .section-head-row{ display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; flex-wrap:wrap; gap:10px; }
+  .count-chip{ background:var(--green-100); color:var(--green-800); font-size:13px; padding:2px 10px; border-radius:20px; margin-right:6px; font-family:'Tajawal'; font-weight:700; }
+
+  .empty{ background:var(--bg-soft); border:1px dashed var(--line); border-radius:14px; padding:24px; text-align:center; color:var(--text-soft); font-size:14px; }
+
+  .person-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px; }
+  .person-card{ text-align:right; background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px; cursor:pointer; display:flex; flex-direction:column; gap:12px; font-family:'Tajawal'; box-shadow:0 4px 14px rgba(23,58,34,0.05); transition:.15s transform; }
+  .person-card:hover{ transform:translateY(-2px); border-color:var(--green-400); }
+  .person-card-top{ display:flex; align-items:center; gap:10px; }
+  .person-avatar{ width:38px; height:38px; border-radius:50%; background:var(--green-100); color:var(--green-700); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .person-name{ font-weight:700; font-size:15px; }
+
+  .badge{ display:inline-flex; align-items:center; padding:5px 12px; border-radius:20px; font-weight:700; font-family:'Cairo'; }
+  .badge-md{ font-size:13px; }
+  .badge-lg{ font-size:17px; padding:9px 18px; }
+  .badge-sm{ font-size:11px; padding:3px 9px; }
+  .badge-neutral{ background:var(--bg-soft); color:var(--text-soft); }
+  .badge-owe-you{ background:var(--green-100); color:var(--owe-you); }
+  .badge-you-owe{ background:#FBEAE7; color:var(--you-owe); }
+
+  .link-back{ display:inline-flex; align-items:center; gap:6px; background:none; border:none; color:var(--green-700); font-weight:700; font-family:'Tajawal'; cursor:pointer; margin-bottom:16px; padding:0; font-size:14px; }
+
+  .profile-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:18px; flex-wrap:wrap; }
+  .profile-type{ font-size:12px; font-weight:700; color:var(--green-700); background:var(--green-100); display:inline-block; padding:2px 10px; border-radius:20px; margin-bottom:6px; }
+  .profile-actions{ display:flex; gap:6px; }
+  .muted{ color:var(--text-soft); font-size:13px; display:flex; align-items:center; gap:5px; }
+  .muted.small{ font-size:12px; }
+  .note-text{ margin-top:4px; }
+
+  .balance-card{ background:var(--bg-soft); border:1px solid var(--line); border-radius:16px; padding:20px; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-bottom:8px; }
+
+  .tx-list{ display:flex; flex-direction:column; gap:10px; }
+  .tx-row{ display:flex; align-items:center; justify-content:space-between; gap:14px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:13px 16px; }
+  .tx-row-click{ width:100%; text-align:right; cursor:pointer; font-family:'Tajawal'; }
+  .tx-row-click:hover{ border-color:var(--green-400); }
+  .tx-main{ display:flex; flex-direction:column; gap:3px; }
+  .tx-type{ font-weight:800; font-family:'Cairo'; font-size:14px; }
+  .tx-detail{ font-size:12.5px; color:var(--text-soft); display:flex; gap:8px; flex-wrap:wrap; }
+  .tx-note{ font-style:italic; }
+  .tx-date{ font-size:11.5px; color:var(--text-soft); }
+  .tx-side{ display:flex; align-items:center; gap:10px; flex-shrink:0; }
+  .tx-amount{ font-family:'Cairo'; font-weight:800; font-size:15px; white-space:nowrap; }
+  .tx-actions{ display:flex; gap:4px; }
+
+  .icon-btn{ width:30px; height:30px; border-radius:8px; border:1px solid var(--line); background:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--text-soft); flex-shrink:0; }
+  .icon-btn:hover{ border-color:var(--green-600); color:var(--green-700); }
+  .icon-btn-danger:hover{ border-color:var(--you-owe); color:var(--you-owe); }
+
+  .btn{ display:inline-flex; align-items:center; gap:6px; padding:10px 18px; border-radius:10px; font-weight:700; font-family:'Tajawal'; font-size:14px; cursor:pointer; border:none; }
+  .btn:disabled{ opacity:.45; cursor:not-allowed; }
+  .btn-primary{ background:var(--green-700); color:#fff; }
+  .btn-outline{ background:#fff; border:1.5px solid var(--green-700); color:var(--green-700); }
+  .btn-ghost{ background:var(--bg-soft); color:var(--text-soft); }
+  .btn-danger{ background:var(--you-owe); color:#fff; }
+
+  .overlay{ position:fixed; inset:0; background:rgba(10,20,13,0.5); display:flex; align-items:center; justify-content:center; z-index:200; padding:16px; }
+  .modal{ background:#fff; border-radius:18px; padding:24px; width:100%; max-width:460px; max-height:90vh; overflow-y:auto; font-family:'Tajawal'; box-shadow:0 24px 60px rgba(0,0,0,0.3); }
+  .modal-sm{ max-width:380px; }
+  .modal-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .modal-actions{ display:flex; gap:10px; justify-content:flex-end; margin-top:18px; }
+
+  .field{ display:flex; flex-direction:column; gap:5px; margin-bottom:14px; font-size:13.5px; font-weight:700; color:var(--text); }
+  .field input, .field select, .field textarea{ font-family:'Tajawal'; font-size:14px; padding:9px 12px; border-radius:9px; border:1.5px solid var(--line); background:#fff; color:var(--text); font-weight:400; width:100%; }
+  .field input:focus, .field select:focus, .field textarea:focus{ outline:none; border-color:var(--green-600); }
+
+  .row-3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:6px; }
+  .total-line{ background:var(--green-100); color:var(--green-800); padding:9px 14px; border-radius:9px; font-family:'Cairo'; font-weight:700; font-size:14px; margin-bottom:14px; }
+
+  .pill-group{ display:flex; gap:8px; }
+  .pill{ flex:1; padding:9px 10px; border-radius:9px; border:1.5px solid var(--line); background:#fff; font-family:'Tajawal'; font-weight:700; font-size:13.5px; cursor:pointer; color:var(--text-soft); }
+  .pill-active{ background:var(--green-700); border-color:var(--green-700); color:#fff; }
+  .type-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .pill-sm{ font-size:12.5px; padding:8px 6px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useMemo, useCallback } = React;
+
+/* ============================================================
+   الاتصال بقاعدة بيانات Supabase
+   ============================================================ */
+const SUPABASE_URL = "https://ijcffkxupdihrhoyylxw.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqY2Zma3h1cGRpaHJob3l5bHh3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYwMzQxMTMsImV4cCI6MjEwMTYxMDExM30.bZJglW5C54CWE6YCXjeX2uYiVQbdnqnO5EXKo0XKsZM";
+
+async function sb(path, options = {}) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    ...options,
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${SUPABASE_KEY}`,
+      "Content-Type": "application/json",
+      Prefer: options.prefer || "return=representation",
+      ...(options.headers || {}),
+    },
+  });
+  if (!res.ok) throw new Error(await res.text());
+  if (res.status === 204) return null;
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
+}
+
+const personToDb = (p) => ({ id: p.id, name: p.name, phone: p.phone || null, type: p.type, notes: p.notes || null });
+const personFromDb = (r) => ({ id: r.id, name: r.name, phone: r.phone || "", type: r.type, notes: r.notes || "" });
+const txToDb = (t) => ({ id: t.id, person_id: t.personId, type: t.type, crop: t.crop, quantity: t.quantity, unit: t.unit, unit_price: t.unitPrice, amount: t.amount, date: t.date, note: t.note || null });
+const txFromDb = (r) => ({ id: r.id, personId: r.person_id, type: r.type, crop: r.crop, quantity: r.quantity, unit: r.unit, unitPrice: r.unit_price, amount: r.amount, date: r.date, note: r.note || "" });
+
+/* ============================================================
+   أيقونات SVG بسيطة (بدون أي مكتبة خارجية)
+   ============================================================ */
+const ICONS = {
+  search: <><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></>,
+  plus: <><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></>,
+  x: <><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></>,
+  users: <><circle cx="9" cy="8" r="3.3"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><circle cx="17.5" cy="8.5" r="2.6" opacity="0.55"/><path d="M15.3 14.3c2.6.5 4.4 2.6 4.4 5.7" opacity="0.55"/></>,
+  store: <><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v10h16V9"/><path d="M9 19v-6h6v6"/></>,
+  pencil: <><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></>,
+  trash: <><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></>,
+  arrowRight: <><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></>,
+  phone: <path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014 2h3a2 2 0 012 1.7c.1.9.3 1.8.6 2.6a2 2 0 01-.5 2.1L7.9 9.6a16 16 0 006.5 6.5l1.2-1.2a2 2 0 012.1-.5c.8.3 1.7.5 2.6.6A2 2 0 0122 16.9z"/>,
+  home: <><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></>,
+  sprout: <><path d="M12 22v-8"/><path d="M12 14C7 14 5 10 5 6c4 0 7 2 7 8z"/><path d="M12 14c5 0 7-4 7-8-4 0-7 2-7 8z" opacity="0.6"/></>,
+  banknote: <><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></>,
+  trendUp: <><polyline points="3 17 9 11 13 15 21 7"/><polyline points="14 7 21 7 21 14"/></>,
+  trendDown: <><polyline points="3 7 9 13 13 9 21 17"/><polyline points="21 10 21 17 14 17"/></>,
+  refresh: <><path d="M21 12a9 9 0 10-3 6.7"/><polyline points="21 5 21 12 14 12"/></>,
+};
+function Icon({ name, size = 16, color = "currentColor" }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{ICONS[name]}</svg>;
+}
+
+/* ============================================================
+   ثوابت النظام
+   ============================================================ */
+const CROPS = ["قمح بلدي", "أرز رفيع", "أرز عريض", "فول صويا", "فول بلدي", "برسيم"];
+const UNITS = ["طن", "أردب", "قنطار", "كيس"];
+
+const TX_TYPES = {
+  sell:        { label: "بيع محصول له",      group: "crop",  sign: +1, color: "var(--owe-you)" },
+  buy:         { label: "شراء محصول منه",    group: "crop",  sign: -1, color: "var(--you-owe)" },
+  payment_in:  { label: "استلمت منه فلوس",   group: "money", sign: -1, color: "var(--owe-you)" },
+  payment_out: { label: "دفعت له فلوس",      group: "money", sign: +1, color: "var(--you-owe)" },
+  loan_out:    { label: "سلّفته فلوس",       group: "money", sign: +1, color: "var(--you-owe)" },
+  loan_in:     { label: "استلفت منه فلوس",   group: "money", sign: -1, color: "var(--owe-you)" },
+};
+
+const todayStr = () => new Date().toISOString().slice(0, 10);
+const genId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const fmtMoney = (n) => (Math.round((n || 0) * 100) / 100).toLocaleString("en-US");
+const fmtDate = (d) => {
+  try { return new Date(d).toLocaleDateString("ar-EG", { day: "numeric", month: "short", year: "numeric" }); }
+  catch (e) { return d; }
+};
+
+/* ============================================================
+   جلب وحفظ البيانات
+   ============================================================ */
+function useLedger() {
+  const [people, setPeople] = useState([]);
+  const [transactions, setTransactions] = useState([]);
+  const [loaded, setLoaded] = useState(false);
+  const [error, setError] = useState(null);
+
+  const loadAll = useCallback(async () => {
+    setError(null);
+    try {
+      const [p, t] = await Promise.all([
+        sb("people?select=*&order=created_at.asc"),
+        sb("transactions?select=*&order=date.desc"),
+      ]);
+      setPeople((p || []).map(personFromDb));
+      setTransactions((t || []).map(txFromDb));
+    } catch (e) {
+      setError("تعذّر الاتصال بقاعدة البيانات. تأكد من الإنترنت وحاول تاني.");
+    } finally {
+      setLoaded(true);
+    }
+  }, []);
+
+  useEffect(() => { loadAll(); }, [loadAll]);
+
+  const upsertPerson = useCallback(async (person) => {
+    const exists = people.some((p) => p.id === person.id);
+    try {
+      if (exists) {
+        await sb(`people?id=eq.${person.id}`, { method: "PATCH", body: JSON.stringify(personToDb(person)) });
+        setPeople((prev) => prev.map((p) => (p.id === person.id ? person : p)));
+      } else {
+        const row = await sb("people", { method: "POST", body: JSON.stringify([personToDb(person)]) });
+        setPeople((prev) => [...prev, personFromDb(row[0])]);
+      }
+    } catch (e) { setError("تعذّر حفظ البيانات، حاول تاني."); }
+  }, [people]);
+
+  const removePerson = useCallback(async (id) => {
+    try {
+      await sb(`people?id=eq.${id}`, { method: "DELETE" });
+      setPeople((prev) => prev.filter((p) => p.id !== id));
+      setTransactions((prev) => prev.filter((t) => t.personId !== id));
+    } catch (e) { setError("تعذّر الحذف، حاول تاني."); }
+  }, []);
+
+  const upsertTx = useCallback(async (tx) => {
+    const exists = transactions.some((t) => t.id === tx.id);
+    try {
+      if (exists) {
+        await sb(`transactions?id=eq.${tx.id}`, { method: "PATCH", body: JSON.stringify(txToDb(tx)) });
+        setTransactions((prev) => prev.map((t) => (t.id === tx.id ? tx : t)));
+      } else {
+        const row = await sb("transactions", { method: "POST", body: JSON.stringify([txToDb(tx)]) });
+        setTransactions((prev) => [...prev, txFromDb(row[0])]);
+      }
+    } catch (e) { setError("تعذّر حفظ العملية، حاول تاني."); }
+  }, [transactions]);
+
+  const removeTx = useCallback(async (id) => {
+    try {
+      await sb(`transactions?id=eq.${id}`, { method: "DELETE" });
+      setTransactions((prev) => prev.filter((t) => t.id !== id));
+    } catch (e) { setError("تعذّر حذف العملية، حاول تاني."); }
+  }, []);
+
+  return { people, transactions, loaded, error, reload: loadAll, upsertPerson, removePerson, upsertTx, removeTx };
+}
+
+/* ============================================================
+   عناصر واجهة عامة
+   ============================================================ */
+function Balance({ value, size = "md" }) {
+  const abs = Math.abs(value);
+  if (abs < 0.01) return <span className={`badge badge-neutral badge-${size}`}>لا يوجد رصيد</span>;
+  if (value > 0) return <span className={`badge badge-owe-you badge-${size}`}>مديون لك: {fmtMoney(abs)} ج</span>;
+  return <span className={`badge badge-you-owe badge-${size}`}>أنت مديون له: {fmtMoney(abs)} ج</span>;
+}
+
+function IconBtn({ onClick, title, name, danger }) {
+  return (
+    <button className={`icon-btn ${danger ? "icon-btn-danger" : ""}`} onClick={onClick} title={title} type="button">
+      <Icon name={name} size={15} />
+    </button>
+  );
+}
+
+function ConfirmModal({ open, title, body, onConfirm, onCancel }) {
+  if (!open) return null;
+  return (
+    <div className="overlay" onClick={onCancel}>
+      <div className="modal modal-sm" onClick={(e) => e.stopPropagation()}>
+        <h3>{title}</h3>
+        <p className="muted">{body}</p>
+        <div className="modal-actions">
+          <button className="btn btn-ghost" onClick={onCancel}>إلغاء</button>
+          <button className="btn btn-danger" onClick={onConfirm}>تأكيد الحذف</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   نموذج إضافة / تعديل شخص
+   ============================================================ */
+function PersonModal({ open, initial, defaultType, onSave, onClose }) {
+  const [form, setForm] = useState({ name: "", phone: "", type: "customer", notes: "" });
+
+  useEffect(() => {
+    if (open) setForm(initial || { name: "", phone: "", type: defaultType || "customer", notes: "" });
+  }, [open, initial, defaultType]);
+
+  if (!open) return null;
+  const canSave = form.name.trim().length > 0;
+
+  return (
+    <div className="overlay" onClick={onClose}>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-head">
+          <h3>{initial ? "تعديل بيانات" : "إضافة شخص جديد"}</h3>
+          <button className="icon-btn" onClick={onClose}><Icon name="x" size={18} /></button>
+        </div>
+
+        <label className="field">
+          <span>الاسم *</span>
+          <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="اسم العميل أو التاجر" />
+        </label>
+
+        <label className="field">
+          <span>رقم الهاتف</span>
+          <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="01xxxxxxxxx" dir="ltr" />
+        </label>
+
+        <div className="field">
+          <span>النوع</span>
+          <div className="pill-group">
+            <button type="button" className={`pill ${form.type === "customer" ? "pill-active" : ""}`} onClick={() => setForm({ ...form, type: "customer" })}>عميل / زبون</button>
+            <button type="button" className={`pill ${form.type === "trader" ? "pill-active" : ""}`} onClick={() => setForm({ ...form, type: "trader" })}>تاجر</button>
+          </div>
+        </div>
+
+        <label className="field">
+          <span>ملاحظات</span>
+          <textarea rows={2} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="أي تفاصيل إضافية (اختياري)" />
+        </label>
+
+        <div className="modal-actions">
+          <button className="btn btn-ghost" onClick={onClose}>إلغاء</button>
+          <button className="btn btn-primary" disabled={!canSave} onClick={() => { onSave({ ...form, id: form.id || genId() }); onClose(); }}>
+            حفظ
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   نموذج إضافة / تعديل عملية
+   ============================================================ */
+function TxModal({ open, initial, fixedPersonId, people, onSave, onClose }) {
+  const blank = {
+    personId: fixedPersonId || "", type: "sell", crop: CROPS[0],
+    quantity: "", unit: "طن", unitPrice: "", amount: "", date: todayStr(), note: "",
+  };
+  const [form, setForm] = useState(blank);
+
+  useEffect(() => {
+    if (open) setForm(initial ? { ...blank, ...initial } : { ...blank, personId: fixedPersonId || "" });
+    // eslint-disable-next-line
+  }, [open, initial, fixedPersonId]);
+
+  if (!open) return null;
+
+  const meta = TX_TYPES[form.type];
+  const isCrop = meta.group === "crop";
+  const total = isCrop ? (Number(form.quantity) || 0) * (Number(form.unitPrice) || 0) : (Number(form.amount) || 0);
+  const canSave = form.personId && total > 0 && (!isCrop || (form.quantity && form.unitPrice));
+
+  const handleSave = () => {
+    onSave({
+      id: form.id || genId(),
+      personId: form.personId,
+      type: form.type,
+      crop: isCrop ? form.crop : null,
+      quantity: isCrop ? Number(form.quantity) : null,
+      unit: isCrop ? form.unit : null,
+      unitPrice: isCrop ? Number(form.unitPrice) : null,
+      amount: total,
+      date: form.date,
+      note: form.note,
+    });
+    onClose();
+  };
+
+  return (
+    <div className="overlay" onClick={onClose}>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-head">
+          <h3>{initial ? "تعديل العملية" : "إضافة عملية جديدة"}</h3>
+          <button className="icon-btn" onClick={onClose}><Icon name="x" size={18} /></button>
+        </div>
+
+        {!fixedPersonId && (
+          <label className="field">
+            <span>الشخص *</span>
+            <select value={form.personId} onChange={(e) => setForm({ ...form, personId: e.target.value })}>
+              <option value="">اختر عميل أو تاجر</option>
+              {people.map((p) => <option key={p.id} value={p.id}>{p.name} — {p.type === "customer" ? "عميل" : "تاجر"}</option>)}
+            </select>
+          </label>
+        )}
+
+        <div className="field">
+          <span>نوع العملية</span>
+          <div className="type-grid">
+            {Object.entries(TX_TYPES).map(([key, t]) => (
+              <button key={key} type="button" className={`pill pill-sm ${form.type === key ? "pill-active" : ""}`} onClick={() => setForm({ ...form, type: key })}>
+                {t.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {isCrop ? (
+          <>
+            <label className="field">
+              <span>المحصول</span>
+              <select value={form.crop} onChange={(e) => setForm({ ...form, crop: e.target.value })}>
+                {CROPS.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </label>
+            <div className="row-3">
+              <label className="field">
+                <span>الكمية</span>
+                <input type="number" min="0" value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })} placeholder="0" />
+              </label>
+              <label className="field">
+                <span>الوحدة</span>
+                <select value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })}>
+                  {UNITS.map((u) => <option key={u} value={u}>{u}</option>)}
+                </select>
+              </label>
+              <label className="field">
+                <span>سعر الوحدة</span>
+                <input type="number" min="0" value={form.unitPrice} onChange={(e) => setForm({ ...form, unitPrice: e.target.value })} placeholder="0" />
+              </label>
+            </div>
+            <div className="total-line">الإجمالي: <b>{fmtMoney(total)} جنيه</b></div>
+          </>
+        ) : (
+          <label className="field">
+            <span>المبلغ (جنيه)</span>
+            <input type="number" min="0" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} placeholder="0" />
+          </label>
+        )}
+
+        <label className="field">
+          <span>التاريخ</span>
+          <input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
+        </label>
+
+        <label className="field">
+          <span>ملاحظة</span>
+          <textarea rows={2} value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} placeholder="تفاصيل إضافية (اختياري)" />
+        </label>
+
+        <div className="modal-actions">
+          <button className="btn btn-ghost" onClick={onClose}>إلغاء</button>
+          <button className="btn btn-primary" disabled={!canSave} onClick={handleSave}>حفظ العملية</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   صف عملية
+   ============================================================ */
+function TxRow({ tx, onEdit, onDelete }) {
+  const meta = TX_TYPES[tx.type];
+  const signedLabel = meta.sign > 0 ? `+${fmtMoney(tx.amount)}` : `−${fmtMoney(tx.amount)}`;
+  return (
+    <div className="tx-row">
+      <div className="tx-main">
+        <div className="tx-type" style={{ color: meta.color }}>{meta.label}</div>
+        <div className="tx-detail">
+          {tx.crop && <span>{tx.crop} · {tx.quantity} {tx.unit} × {fmtMoney(tx.unitPrice)} ج</span>}
+          {tx.note && <span className="tx-note">« {tx.note} »</span>}
+        </div>
+        <div className="tx-date">{fmtDate(tx.date)}</div>
+      </div>
+      <div className="tx-side">
+        <div className="tx-amount" style={{ color: meta.color }}>{signedLabel} ج</div>
+        <div className="tx-actions">
+          <IconBtn title="تعديل" name="pencil" onClick={() => onEdit(tx)} />
+          <IconBtn title="حذف" name="trash" danger onClick={() => onDelete(tx)} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   ملف الشخص
+   ============================================================ */
+function PersonProfile({ person, transactions, onBack, onAddTx, onEditTx, onDeleteTx, onEditPerson, onDeletePerson }) {
+  const balance = useMemo(() => transactions.reduce((s, t) => s + TX_TYPES[t.type].sign * t.amount, 0), [transactions]);
+  const sorted = useMemo(() => [...transactions].sort((a, b) => (a.date < b.date ? 1 : -1)), [transactions]);
+
+  return (
+    <div>
+      <button className="link-back" onClick={onBack}><Icon name="arrowRight" size={16} /> رجوع</button>
+
+      <div className="profile-head">
+        <div>
+          <div className="profile-type">{person.type === "customer" ? "عميل" : "تاجر"}</div>
+          <h2>{person.name}</h2>
+          {person.phone && <div className="muted"><Icon name="phone" size={14} /> {person.phone}</div>}
+          {person.notes && <div className="muted note-text">{person.notes}</div>}
+        </div>
+        <div className="profile-actions">
+          <IconBtn title="تعديل البيانات" name="pencil" onClick={() => onEditPerson(person)} />
+          <IconBtn title="حذف الشخص" name="trash" danger onClick={() => onDeletePerson(person)} />
+        </div>
+      </div>
+
+      <div className="balance-card">
+        <Balance value={balance} size="lg" />
+        <button className="btn btn-primary" onClick={onAddTx}><Icon name="plus" size={16} /> إضافة عملية جديدة</button>
+      </div>
+
+      <h4 className="section-title">كل التعاملات ({sorted.length})</h4>
+      {sorted.length === 0 ? (
+        <div className="empty">لا توجد أي عمليات مسجلة بعد لهذا الشخص. اضغط «إضافة عملية جديدة» للبدء.</div>
+      ) : (
+        <div className="tx-list">
+          {sorted.map((t) => <TxRow key={t.id} tx={t} onEdit={onEditTx} onDelete={onDeleteTx} />)}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ============================================================
+   قائمة أشخاص
+   ============================================================ */
+function PersonList({ title, iconName, people, balances, onOpen, onAdd }) {
+  return (
+    <div>
+      <div className="section-head-row">
+        <h2>{title} <span className="count-chip">{people.length}</span></h2>
+        <button className="btn btn-primary" onClick={onAdd}><Icon name="plus" size={16} /> إضافة</button>
+      </div>
+      {people.length === 0 ? (
+        <div className="empty">لا يوجد أحد هنا حتى الآن. اضغط «إضافة» لتسجيل أول {title === "العملاء" ? "عميل" : "تاجر"}.</div>
+      ) : (
+        <div className="person-grid">
+          {people.map((p) => (
+            <button key={p.id} className="person-card" onClick={() => onOpen(p.id)}>
+              <div className="person-card-top">
+                <div className="person-avatar"><Icon name={iconName} size={18} /></div>
+                <div>
+                  <div className="person-name">{p.name}</div>
+                  {p.phone && <div className="muted small">{p.phone}</div>}
+                </div>
+              </div>
+              <Balance value={balances[p.id] || 0} />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ============================================================
+   الرئيسية
+   ============================================================ */
+function Dashboard({ people, transactions, balances, onOpenPerson, onAddCustomer, onAddTrader, onAddTx }) {
+  const customers = people.filter((p) => p.type === "customer").length;
+  const traders = people.filter((p) => p.type === "trader").length;
+  const owedToYou = Object.values(balances).filter((b) => b > 0).reduce((s, b) => s + b, 0);
+  const youOwe = Object.values(balances).filter((b) => b < 0).reduce((s, b) => s + Math.abs(b), 0);
+  const recent = [...transactions].sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 8);
+  const personName = (id) => (people.find((p) => p.id === id) || {}).name || "—";
+
+  return (
+    <div>
+      <div className="stat-grid">
+        <div className="stat-card"><Icon name="users" size={20} /><div className="stat-num">{customers}</div><div className="stat-label">عملاء</div></div>
+        <div className="stat-card"><Icon name="store" size={20} /><div className="stat-num">{traders}</div><div className="stat-label">تجار</div></div>
+        <div className="stat-card stat-owe-you"><Icon name="trendUp" size={20} /><div className="stat-num">{fmtMoney(owedToYou)}</div><div className="stat-label">مستحق لك (جنيه)</div></div>
+        <div className="stat-card stat-you-owe"><Icon name="trendDown" size={20} /><div className="stat-num">{fmtMoney(youOwe)}</div><div className="stat-label">مستحق عليك (جنيه)</div></div>
+      </div>
+
+      <div className="quick-actions">
+        <button className="btn btn-outline" onClick={onAddCustomer}><Icon name="plus" size={16} /> عميل جديد</button>
+        <button className="btn btn-outline" onClick={onAddTrader}><Icon name="plus" size={16} /> تاجر جديد</button>
+        <button className="btn btn-primary" onClick={onAddTx}><Icon name="banknote" size={16} /> تسجيل عملية</button>
+      </div>
+
+      <h4 className="section-title">أحدث العمليات</h4>
+      {recent.length === 0 ? (
+        <div className="empty">لسه معملتش أي عملية. ابدأ بإضافة عميل أو تاجر ثم سجّل أول عملية بيع أو شراء.</div>
+      ) : (
+        <div className="tx-list">
+          {recent.map((t) => {
+            const meta = TX_TYPES[t.type];
+            return (
+              <button key={t.id} className="tx-row tx-row-click" onClick={() => onOpenPerson(t.personId)}>
+                <div className="tx-main">
+                  <div className="tx-type" style={{ color: meta.color }}>{meta.label} — {personName(t.personId)}</div>
+                  <div className="tx-detail">{t.crop ? `${t.crop} · ${t.quantity} ${t.unit}` : ""}</div>
+                  <div className="tx-date">{fmtDate(t.date)}</div>
+                </div>
+                <div className="tx-amount" style={{ color: meta.color }}>{meta.sign > 0 ? "+" : "−"}{fmtMoney(t.amount)} ج</div>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ============================================================
+   شريط البحث
+   ============================================================ */
+function SearchBox({ people, balances, onOpen }) {
+  const [q, setQ] = useState("");
+  const results = useMemo(() => {
+    if (!q.trim()) return [];
+    const s = q.trim().toLowerCase();
+    return people.filter((p) => p.name.toLowerCase().includes(s)).slice(0, 6);
+  }, [q, people]);
+
+  return (
+    <div className="search-wrap">
+      <span className="search-icon"><Icon name="search" size={16} /></span>
+      <input className="search-input" placeholder="ابحث بالاسم عن عميل أو تاجر..." value={q} onChange={(e) => setQ(e.target.value)} />
+      {results.length > 0 && (
+        <div className="search-results">
+          {results.map((p) => (
+            <button key={p.id} className="search-result" onClick={() => { onOpen(p.id); setQ(""); }}>
+              <span>{p.name} <span className="muted small">({p.type === "customer" ? "عميل" : "تاجر"})</span></span>
+              <Balance value={balances[p.id] || 0} size="sm" />
+            </button>
+          ))}
+        </div>
+      )}
+      {q.trim() && results.length === 0 && (
+        <div className="search-results"><div className="search-empty">لا يوجد أحد بهذا الاسم</div></div>
+      )}
+    </div>
+  );
+}
+
+/* ============================================================
+   التطبيق الرئيسي
+   ============================================================ */
+function TijaraApp() {
+  const { people, transactions, loaded, error, reload, upsertPerson, removePerson, upsertTx, removeTx } = useLedger();
+  const [tab, setTab] = useState("dashboard");
+  const [selectedId, setSelectedId] = useState(null);
+
+  const [personModal, setPersonModal] = useState({ open: false, initial: null, defaultType: "customer" });
+  const [txModal, setTxModal] = useState({ open: false, initial: null, fixedPersonId: null });
+  const [confirm, setConfirm] = useState({ open: false, title: "", body: "", onConfirm: null });
+
+  const balances = useMemo(() => {
+    const map = {};
+    people.forEach((p) => { map[p.id] = 0; });
+    transactions.forEach((t) => { map[t.personId] = (map[t.personId] || 0) + TX_TYPES[t.type].sign * t.amount; });
+    return map;
+  }, [people, transactions]);
+
+  const openPerson = (id) => { setSelectedId(id); setTab("person"); };
+  const selectedPerson = people.find((p) => p.id === selectedId);
+  const personTx = transactions.filter((t) => t.personId === selectedId);
+  const customers = people.filter((p) => p.type === "customer");
+  const traders = people.filter((p) => p.type === "trader");
+
+  const askDeletePerson = (person) => {
+    setConfirm({
+      open: true, title: "حذف هذا الشخص؟",
+      body: `سيتم حذف "${person.name}" وكل عملياته المسجلة (${transactions.filter((t) => t.personId === person.id).length} عملية) بشكل نهائي من قاعدة البيانات.`,
+      onConfirm: () => { removePerson(person.id); setConfirm({ open: false }); setTab(person.type === "customer" ? "customers" : "traders"); },
+    });
+  };
+  const askDeleteTx = (tx) => {
+    setConfirm({
+      open: true, title: "حذف هذه العملية؟",
+      body: `سيتم حذف عملية "${TX_TYPES[tx.type].label}" بمبلغ ${fmtMoney(tx.amount)} جنيه نهائيًا.`,
+      onConfirm: () => { removeTx(tx.id); setConfirm({ open: false }); },
+    });
+  };
+
+  if (!loaded) return <div className="loading-screen">جاري تحميل البيانات من قاعدة البيانات...</div>;
+
+  return (
+    <div dir="rtl">
+      <header className="app-header">
+        <div className="brand">
+          <div className="brand-mark"><Icon name="sprout" size={20} /></div>
+          <div>
+            <div className="brand-name">تجارة</div>
+            <div className="brand-sub">دفتر حسابات الحبوب والمحاصيل — متصل ومُتزامن</div>
+          </div>
+        </div>
+        <SearchBox people={people} balances={balances} onOpen={openPerson} />
+        <IconBtn title="تحديث البيانات" name="refresh" onClick={reload} />
+      </header>
+
+      {error && <div className="save-warning">{error}</div>}
+
+      <nav className="tab-bar">
+        <button className={`tab ${tab === "dashboard" ? "tab-active" : ""}`} onClick={() => setTab("dashboard")}><Icon name="home" size={16} /> الرئيسية</button>
+        <button className={`tab ${tab === "customers" ? "tab-active" : ""}`} onClick={() => setTab("customers")}><Icon name="users" size={16} /> العملاء</button>
+        <button className={`tab ${tab === "traders" ? "tab-active" : ""}`} onClick={() => setTab("traders")}><Icon name="store" size={16} /> التجار</button>
+      </nav>
+
+      <main className="app-main">
+        {tab === "dashboard" && (
+          <Dashboard
+            people={people} transactions={transactions} balances={balances}
+            onOpenPerson={openPerson}
+            onAddCustomer={() => setPersonModal({ open: true, initial: null, defaultType: "customer" })}
+            onAddTrader={() => setPersonModal({ open: true, initial: null, defaultType: "trader" })}
+            onAddTx={() => setTxModal({ open: true, initial: null, fixedPersonId: null })}
+          />
+        )}
+        {tab === "customers" && (
+          <PersonList title="العملاء" iconName="users" people={customers} balances={balances}
+            onOpen={openPerson} onAdd={() => setPersonModal({ open: true, initial: null, defaultType: "customer" })} />
+        )}
+        {tab === "traders" && (
+          <PersonList title="التجار" iconName="store" people={traders} balances={balances}
+            onOpen={openPerson} onAdd={() => setPersonModal({ open: true, initial: null, defaultType: "trader" })} />
+        )}
+        {tab === "person" && selectedPerson && (
+          <PersonProfile
+            person={selectedPerson} transactions={personTx}
+            onBack={() => setTab(selectedPerson.type === "customer" ? "customers" : "traders")}
+            onAddTx={() => setTxModal({ open: true, initial: null, fixedPersonId: selectedPerson.id })}
+            onEditTx={(tx) => setTxModal({ open: true, initial: tx, fixedPersonId: selectedPerson.id })}
+            onDeleteTx={askDeleteTx}
+            onEditPerson={(p) => setPersonModal({ open: true, initial: p, defaultType: p.type })}
+            onDeletePerson={askDeletePerson}
+          />
+        )}
+      </main>
+
+      <PersonModal open={personModal.open} initial={personModal.initial} defaultType={personModal.defaultType} onSave={upsertPerson} onClose={() => setPersonModal({ open: false, initial: null })} />
+      <TxModal open={txModal.open} initial={txModal.initial} fixedPersonId={txModal.fixedPersonId} people={people} onSave={upsertTx} onClose={() => setTxModal({ open: false, initial: null, fixedPersonId: null })} />
+      <ConfirmModal open={confirm.open} title={confirm.title} body={confirm.body} onConfirm={confirm.onConfirm} onCancel={() => setConfirm({ open: false })} />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<TijaraApp />);
+</script>
+</body>
+</html>
